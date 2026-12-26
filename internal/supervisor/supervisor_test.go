@@ -169,27 +169,58 @@ func TestHeldExecutableAgainstReplacement(t *testing.T) {
 	if e = os.WriteFile(b, bad, 0700); e != nil {
 		t.Fatal(e)
 	}
-	if e = os.Symlink(a, path); e != nil {
+	// Keep both absolute symlinks alive while replacing the directory entry.
+	// Link creates another name for the symlink itself on Linux.
+	first, second := a+".link", b+".link"
+	if e = os.Symlink(a, first); e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Symlink(b, second); e != nil {
+		t.Fatal(e)
+	}
+	if e = os.Link(first, path); e != nil {
 		t.Fatal(e)
 	}
 	stop := make(chan struct{})
-	done := make(chan struct{})
+	done := make(chan error, 1)
+	started := make(chan struct{})
 	go func() {
 		defer close(done)
-		for {
+		next := path + ".next"
+		for i := 0; ; i++ {
 			select {
 			case <-stop:
 				return
 			default:
 			}
-			for _, target := range []string{a, b} {
-				_ = os.Remove(path + ".next")
-				_ = os.Symlink(target, path+".next")
-				_ = os.Rename(path+".next", path)
+			target := second
+			if i%2 == 1 {
+				target = first
+			}
+			if err := os.Link(target, next); err != nil {
+				done <- err
+				return
+			}
+			if err := os.Rename(next, path); err != nil {
+				done <- err
+				return
+			}
+			if i == 1 {
+				close(started)
 			}
 		}
 	}()
-	defer func() { close(stop); <-done }()
+	defer func() {
+		close(stop)
+		if err := <-done; err != nil {
+			t.Errorf("replace executable symlink: %v", err)
+		}
+	}()
+	select {
+	case <-started:
+	case err := <-done:
+		t.Fatalf("start replacing executable symlink: %v", err)
+	}
 	c := shellConfig(t, "printf verified")
 	c.Executable = path
 	for i := 0; i < 30; i++ {
@@ -199,7 +230,7 @@ func TestHeldExecutableAgainstReplacement(t *testing.T) {
 				t.Fatalf("unexpected executable: %+v", o)
 			}
 		} else if !strings.Contains(e.Error(), "SHA256 mismatch") {
-			t.Fatalf("executed replacement: %+v %v", o, e)
+			t.Fatalf("unexpected supervisor result during replacement: %+v %v", o, e)
 		}
 	}
 }
