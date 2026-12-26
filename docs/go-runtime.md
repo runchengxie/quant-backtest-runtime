@@ -8,7 +8,7 @@ Python adapter under the same Go lifecycle controls.
 
 ## Build and validate
 
-Use Go 1.27.3 and the checked-in module lockfiles. Keep build outputs outside the repository.
+Use Go 1.27.5 and the checked-in module lockfiles. Keep build outputs outside the repository.
 
 ```sh
 go build -o /data/runtime-build/backtest-job ./cmd/backtest-job

@@ -19,7 +19,7 @@ Go 命令行负责管理任务，单独安装的
 
 ## 运行一个合成任务
 
-需要 Linux 源码仓库、Go 1.27.3，以及运行检查脚本的 Python 3.12 或更新版本。
+需要 Linux 源码仓库、Go 1.27.5，以及运行检查脚本的 Python 3.12 或更新版本。
 脚本只用 Python 标准库。原生引擎任务本身不需要安装 Python。
 请先按引擎的[版本安装说明](https://runchengxie.github.io/quant-backtest-engine/releases.zh-CN/)
 安装经过审查的可执行文件。文档中的 alpha.2 支持当前 v5 任务所需的静态校验。

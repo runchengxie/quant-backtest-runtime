@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
       - name: Go formatting, analysis and race tests
         run: |
           test -z "$(gofmt -l cmd internal)"
@@ -88,7 +88,7 @@ jobs:
       - run: cargo build --locked --manifest-path .engine-source/Cargo.toml
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
       - name: Build Go CLI outside the source tree
         run: go build -race -ldflags "-X github.com/runchengxie/quant-backtest-runtime/internal/app.SourceRevision=$GITHUB_SHA" -o "$RUNNER_TEMP/backtest-job" ./cmd/backtest-job
       - run: uv sync --locked --extra legacy --group dev --python 3.13
@@ -136,7 +136,7 @@ jobs:
       - run: uv sync --locked --extra legacy --group dev --python 3.13
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
       - name: Build queued session CLI
         run: go build -race -o "$RUNNER_TEMP/queued-backtest-job" ./cmd/backtest-job
       - name: Real session channel, strict framing and journal replay checks
@@ -181,7 +181,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
         with:
-          go-version: "1.27.3"
+          go-version: "1.27.5"
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2
       - name: Build retained legacy Runtime from its exact source
         run: |
