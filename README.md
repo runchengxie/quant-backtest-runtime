@@ -18,7 +18,7 @@ It calls the existing Runtime CLI; worker and result ownership stays here.
 
 ## Run a synthetic job
 
-Use a source checkout on Linux, Go 1.27.3 and Python 3.12+ for the check script
+Use a source checkout on Linux, Go 1.27.5 and Python 3.12+ for the check script
 (standard library only). Native engine jobs do not need Python installed to run.
 First install a reviewed engine executable using its
 [release guide](https://runchengxie.github.io/quant-backtest-engine/releases/).

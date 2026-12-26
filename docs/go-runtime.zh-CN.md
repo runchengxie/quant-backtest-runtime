@@ -7,7 +7,7 @@ Go 版 `backtest-job` CLI 已负责 SQLite 状态、worker 进程、调度和最
 
 ## 构建与验证
 
-使用 Go 1.27.3 和仓库中的模块锁定文件，构建产物放在仓库之外。
+使用 Go 1.27.5 和仓库中的模块锁定文件，构建产物放在仓库之外。
 
 ```sh
 go build -o /data/runtime-build/backtest-job ./cmd/backtest-job

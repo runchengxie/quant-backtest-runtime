@@ -28,7 +28,7 @@ Ruff checks imports, common errors, unsafe exception handling, obsolete syntax, 
 
 ## Coverage and test boundaries
 
-Go checks run with Go 1.27.3 using the committed `go.mod` and `go.sum`. Run `gofmt`, `go vet ./...` and `go test -race ./...`, then build the CLI outside the source tree and run `tests/test_go_runtime.py` with both executable environment variables shown in the [Go guide](go-runtime.md). The real-engine CI job builds a CLI with race detection enabled. Native protocols and legacy compatibility are both exercised against the existing Python contracts.
+Go checks run with Go 1.27.5 using the committed `go.mod` and `go.sum`. Run `gofmt`, `go vet ./...` and `go test -race ./...`, then build the CLI outside the source tree and run `tests/test_go_runtime.py` with both executable environment variables shown in the [Go guide](go-runtime.md). The real-engine CI job builds a CLI with race detection enabled. Native protocols and legacy compatibility are both exercised against the existing Python contracts.
 
 Coverage includes statements and branches and combines data from Python subprocesses. The CLI restricts worker environment variables, so some indirectly launched workers do not inherit coverage settings. Direct worker integration tests retain subprocess coverage. Forcibly terminated processes may not write coverage data. The current combined threshold is 75%. Raising it requires additional behavior tests. Excluding code or deleting assertions is not an acceptable shortcut.
 
@@ -228,3 +228,13 @@ See [Engine sessions](engine-financial-sessions.md) and
 
 For the missing-provider check also set `BACKTEST_ENGINE_MINIMAL_PYTHON` to a base-only
 Runtime installation's interpreter. The legacy gate must not install Engine packages.
+
+## Compare a queued job with a direct run
+
+Set `BACKTEST_GO_EXECUTABLE` and `BACKTEST_ENGINE_TEST_EXECUTABLE` to the absolute paths of the built Go CLI and Rust engine. Use the Engine revision in the native CI job. Without both paths the native integration test skips.
+
+```bash
+uv run --locked --extra legacy pytest -q tests/test_native_smoke.py::test_native_v2_matches_direct_engine
+```
+
+Both paths read `examples/engine-request-v2.json`. The test compares the full decoded result and checks the ledger independently. Buying 100 AAA at 10 with a fee of 1 leaves 8,999 in cash. A mark of 11 brings equity to 10,099, up 0.99% from 10,000.
