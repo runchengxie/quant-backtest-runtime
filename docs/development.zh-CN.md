@@ -172,3 +172,13 @@ Engine 环境中的进程验证缺少二进制时直接失败；固定 provider 
 
 缺少 provider 的检查还需设置 `BACKTEST_ENGINE_MINIMAL_PYTHON`，指向仅安装基础 Runtime
 的解释器。legacy 验证环境不能安装 Engine 包。
+
+## 核对队列任务与直接运行结果
+
+将 `BACKTEST_GO_EXECUTABLE` 和 `BACKTEST_ENGINE_TEST_EXECUTABLE` 分别设为 Go CLI 和 Rust 引擎的可执行文件绝对路径。引擎版本以原生 CI 任务为准。缺少任一路径时，测试会跳过。
+
+```bash
+uv run --locked --extra legacy pytest -q tests/test_native_smoke.py::test_native_v2_matches_direct_engine
+```
+
+两次运行都读取 `examples/engine-request-v2.json`。测试比较解析后的完整结果，另行核对账目。初始资金为 10,000，以 10 买入 100 股 AAA，扣除手续费 1 后剩余现金 8,999。按 11 估值，账户权益为 10,099，收益率为 0.99%。

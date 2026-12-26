@@ -228,3 +228,13 @@ See [Engine sessions](engine-financial-sessions.md) and
 
 For the missing-provider check also set `BACKTEST_ENGINE_MINIMAL_PYTHON` to a base-only
 Runtime installation's interpreter. The legacy gate must not install Engine packages.
+
+## Compare a queued job with a direct run
+
+Set `BACKTEST_GO_EXECUTABLE` and `BACKTEST_ENGINE_TEST_EXECUTABLE` to the absolute paths of the built Go CLI and Rust engine. Use the Engine revision in the native CI job. Without both paths the native integration test skips.
+
+```bash
+uv run --locked --extra legacy pytest -q tests/test_native_smoke.py::test_native_v2_matches_direct_engine
+```
+
+Both paths read `examples/engine-request-v2.json`. The test compares the full decoded result and checks the ledger independently. Buying 100 AAA at 10 with a fee of 1 leaves 8,999 in cash. A mark of 11 brings equity to 10,099, up 0.99% from 10,000.
